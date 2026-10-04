@@ -1,0 +1,8 @@
+[Unit]
+Description=Anycubic Slicer Next: nieuwste release naar lokale Flatpak-repo halen
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/anycubic-slicer-flatpak/local/sync-repo.sh

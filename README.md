@@ -63,6 +63,35 @@ gewoon opnieuw.
 | `--no-install` | alleen bouwen, niet installeren (gebruikt in CI)           |
 | `--check`      | toont alleen de nieuwste versie bij Anycubic               |
 
+### Optie C: updates via `flatpak update` (zoals apt)
+
+Een dagelijkse systemd user-timer haalt de nieuwste GitHub-release op (via `gh`, dus het werkt ook
+met deze private repo) en importeert die in een lokale Flatpak-repo, de remote `anycubic-local`.
+Daarna komt een nieuwe versie gewoon binnen met `flatpak update`, en ook GNOME Software laat hem zien.
+
+Eenmalig instellen (vereist `gh auth login`):
+
+```bash
+git clone git@github.com:gwiersma/anycubic-slicer-flatpak.git ~/anycubic-slicer-flatpak
+cd ~/anycubic-slicer-flatpak
+./local/sync-repo.sh                 # eerste release ophalen + remote toevoegen
+flatpak install --user anycubic-local com.anycubic.SlicerNext
+./local/install-timer.sh             # dagelijkse sync aanzetten
+```
+
+Daarna is dit genoeg:
+
+```bash
+flatpak update
+```
+
+Je kunt ook direct synchroniseren met `./local/sync-repo.sh`, of
+`systemctl --user start anycubic-sync.service`. De logs bekijk je met
+`journalctl --user -u anycubic-sync`.
+
+> Een openbare Flatpak-remote (bijvoorbeeld via GitHub Pages) kan ook, maar dan staan de binaries
+> van Anycubic publiek online. Daarom is hier bewust voor een lokale mirror gekozen.
+
 ## Waar staan mijn bestanden?
 
 | Wat                     | Locatie                                                         |
