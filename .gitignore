@@ -1,0 +1,5 @@
+work/
+repo/
+dist/
+.flatpak-builder/
+*.flatpak
