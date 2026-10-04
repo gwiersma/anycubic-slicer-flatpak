@@ -92,6 +92,46 @@ Je kunt ook direct synchroniseren met `./local/sync-repo.sh`, of
 > Een openbare Flatpak-remote (bijvoorbeeld via GitHub Pages) kan ook, maar dan staan de binaries
 > van Anycubic publiek online. Daarom is hier bewust voor een lokale mirror gekozen.
 
+## Updaten
+
+Updaten gaat in drie automatische stappen. Jij hoeft alleen `flatpak update` te draaien.
+
+```
+Anycubic CDN ──(1) wekelijks──▶ GitHub-release ──(2) dagelijks──▶ lokale Flatpak-repo ──(3) flatpak update──▶ geïnstalleerde app
+```
+
+1. **GitHub-pipeline, elke maandag om 06:00 UTC.** Leest de apt-index van Anycubic. Is er een
+   nieuwere versie dan de laatste release, dan downloadt hij de `.deb`, controleert de SHA256,
+   bouwt de Flatpak en zet die als release `v<versie>` op deze repo. Anders stopt hij meteen.
+2. **Timer op je pc, dagelijks (`anycubic-sync.timer`).** Draait `local/sync-repo.sh`, dat via
+   `gh` naar de nieuwste release kijkt. Is die nieuw, dan downloadt hij de `.flatpak`, controleert
+   de checksum, importeert hem in `./repo` (de remote `anycubic-local`) en geeft je een melding.
+3. **Jij:** `flatpak update` (of via GNOME Software). Je instellingen in
+   `~/.var/app/com.anycubic.SlicerNext/` blijven bewaard.
+
+**Handmatig versnellen**, als je niet tot maandag wilt wachten:
+
+```bash
+gh workflow run build.yml -R gwiersma/anycubic-slicer-flatpak   # nu laten bouwen (~5 min)
+~/anycubic-slicer-flatpak/local/sync-repo.sh                    # nu ophalen
+flatpak update
+```
+
+**Status bekijken:**
+
+```bash
+systemctl --user list-timers anycubic-sync.timer   # wanneer de volgende check is
+journalctl --user -u anycubic-sync                  # wat de sync deed
+gh run list -R gwiersma/anycubic-slicer-flatpak     # pipeline-runs
+```
+
+**Waar het mis kan gaan:**
+
+- **Pipeline:** verandert Anycubic de structuur van de `.deb`, of vereist een nieuwe versie een
+  andere runtime dan GNOME 50, dan faalt de build. GitHub mailt je dan over de mislukte run.
+- **Synchronisatie:** de sync gebruikt je `gh`-login. Verloopt die, dan faalt de sync stil; je ziet
+  het alleen in `journalctl --user -u anycubic-sync`. Opnieuw `gh auth login` lost het op.
+
 ## Waar staan mijn bestanden?
 
 | Wat                     | Locatie                                                         |
