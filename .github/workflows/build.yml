@@ -1,0 +1,69 @@
+name: Build Flatpak
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # elke maandag 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Ook bouwen als de versie al gereleased is"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build: ${{ steps.v.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(./build.sh --check)
+          echo "Nieuwste versie: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1 && [ "${{ inputs.force }}" != "true" ]; then
+            echo "v$version bestaat al, niets te doen."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Flatpak installeren
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak binutils
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub org.gnome.Platform//50 org.gnome.Sdk//50
+
+      - name: Bouwen
+        run: ./build.sh --bundle --no-install
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          file=dist/AnycubicSlicerNext-$VERSION-x86_64.flatpak
+          sha256sum "$file" > "$file.sha256"
+          notes="Flatpak van Anycubic Slicer Next $VERSION, opnieuw verpakt uit de officiële Ubuntu 24.04 .deb.
+
+          Installeren: \`flatpak install --user $(basename "$file")\`"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" "$file" "$file.sha256" --clobber
+          else
+            gh release create "v$VERSION" "$file" "$file.sha256" --title "Anycubic Slicer Next $VERSION" --notes "$notes"
+          fi
