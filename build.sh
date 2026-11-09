@@ -36,6 +36,7 @@ version=$(sed -n 's/^Version: //p' <<<"$pkg")
 filename=$(sed -n 's/^Filename: //p' <<<"$pkg")
 sha256=$(sed -n 's/^SHA256: //p' <<<"$pkg")
 [[ -n $version && -n $filename && -n $sha256 ]] || { echo "Kon pakketindex niet lezen" >&2; exit 1; }
+version=${version#*:}  # Debian-epoch ("1:") eraf; een dubbele punt mag niet in een git-tag
 
 if (( CHECK )); then
   echo "$version"
