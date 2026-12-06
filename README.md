@@ -4,7 +4,7 @@ Anycubic levert Slicer Next voor Linux alleen als `.deb` voor Ubuntu 24.04. Deze
 officiële `.deb` om tot een Flatpak, zodat hij draait op Fedora, openSUSE, Arch, Silverblue/Bazzite,
 SteamOS en elke andere distro met Flatpak.
 
-- Bron: de apt-repository van Anycubic (`cdn-universe-slicer.anycubic.com`). De SHA256 uit de
+- Bron: de apt-repository van Anycubic (`cdn-platform-slicer.anycubicloud.com`). De SHA256 uit de
   pakketindex wordt altijd gecontroleerd.
 - Runtime: `org.gnome.Platform//50`. Die levert WebKitGTK 4.1, GStreamer en libsoup3, die de slicer
   nodig heeft.

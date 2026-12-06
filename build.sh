@@ -11,7 +11,7 @@ APP_ID=com.anycubic.SlicerNext
 RUNTIME=org.gnome.Platform
 SDK=org.gnome.Sdk
 RUNTIME_VER=50
-REPO_URL=https://cdn-universe-slicer.anycubic.com/prod
+REPO_URL=https://cdn-platform-slicer.anycubicloud.com/prod
 
 BUNDLE=0 INSTALL=1 CHECK=0
 for arg in "$@"; do
