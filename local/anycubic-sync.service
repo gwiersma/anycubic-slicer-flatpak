@@ -1,5 +1,5 @@
 [Unit]
-Description=Anycubic Slicer Next: nieuwste release naar lokale Flatpak-repo halen
+Description=Anycubic Slicer Next: fetch latest release into local Flatpak repo
 Wants=network-online.target
 After=network-online.target
 

@@ -1,5 +1,5 @@
 [Unit]
-Description=Dagelijks controleren op nieuwe Anycubic Slicer Next release
+Description=Daily check for a new Anycubic Slicer Next release
 
 [Timer]
 OnCalendar=daily

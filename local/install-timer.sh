@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installeert de systemd user-timer die dagelijks de nieuwste release synct.
+# Installs the systemd user timer that syncs the latest release daily.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p ~/.config/systemd/user

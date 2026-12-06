@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Bouwt een Flatpak van Anycubic Slicer Next uit de officiële Ubuntu 24.04 .deb.
+# Builds a Flatpak of Anycubic Slicer Next from the official Ubuntu 24.04 .deb.
 #
-# Gebruik: ./build.sh [opties]
-#   --bundle       maak ook een losse .flatpak-bundle (dist/)
-#   --no-install   niet lokaal installeren (CI)
-#   --check        alleen de nieuwste versie tonen en stoppen
+# Usage: ./build.sh [options]
+#   --bundle       also create a standalone .flatpak bundle (dist/)
+#   --no-install   do not install locally (CI)
+#   --check        only print the latest version and exit
 set -euo pipefail
 
 APP_ID=com.anycubic.SlicerNext
@@ -19,7 +19,7 @@ for arg in "$@"; do
     --bundle) BUNDLE=1 ;;
     --no-install) INSTALL=0 ;;
     --check) CHECK=1 ;;
-    *) echo "Onbekende optie: $arg" >&2; exit 2 ;;
+    *) echo "Unknown option: $arg" >&2; exit 2 ;;
   esac
 done
 
@@ -29,14 +29,14 @@ BUILD="$WORK/build"
 REPO="$HERE/repo"
 DIST="$HERE/dist"
 
-# --- Nieuwste .deb bepalen via de apt-index van Anycubic ---
+# --- Find the latest .deb via Anycubic's apt index ---
 idx=$(curl -fsSL "$REPO_URL/dists/noble/main/binary-amd64/Packages")
 pkg=$(awk -v RS= '/(^|\n)Package: anycubicslicernext\n/ {p=$0} END {print p}' <<<"$idx")
 version=$(sed -n 's/^Version: //p' <<<"$pkg")
 filename=$(sed -n 's/^Filename: //p' <<<"$pkg")
 sha256=$(sed -n 's/^SHA256: //p' <<<"$pkg")
-[[ -n $version && -n $filename && -n $sha256 ]] || { echo "Kon pakketindex niet lezen" >&2; exit 1; }
-version=${version#*:}  # Debian-epoch ("1:") eraf; een dubbele punt mag niet in een git-tag
+[[ -n $version && -n $filename && -n $sha256 ]] || { echo "Could not read package index" >&2; exit 1; }
+version=${version#*:}  # strip Debian epoch ("1:"); a colon is not allowed in a git tag
 
 if (( CHECK )); then
   echo "$version"
@@ -52,13 +52,13 @@ deb="$WORK/$(basename "$filename")"
 [[ -f $deb ]] || curl -fL -o "$deb" "$REPO_URL/$filename"
 echo "$sha256  $deb" | sha256sum -c -
 
-# --- Uitpakken ---
+# --- Unpack ---
 rm -rf "$WORK/x" "$BUILD"
 mkdir -p "$WORK/x"
 (cd "$WORK/x" && ar x "$deb" && tar xf data.tar.*)
 src="$WORK/x/usr"
 
-# --- Workbench-fix compileren (tegen de runtime-SDK als die er is) ---
+# --- Compile the Workbench fix (against the runtime SDK if available) ---
 fix_so="$WORK/acnext-workbench-fix.so"
 if has_ref "$SDK//$RUNTIME_VER"; then
   flatpak run --filesystem="$HERE" --command=gcc "$SDK//$RUNTIME_VER" \
@@ -67,8 +67,8 @@ else
   gcc -shared -fPIC -O2 -o "$fix_so" "$HERE/src/acnext-workbench-fix.c" -ldl
 fi
 
-# --- Flatpak opbouwen ---
-# De binary zoekt zijn resources in <bin-map>/../../resources, vandaar
+# --- Assemble the Flatpak ---
+# The binary looks for its resources in <bin-dir>/../../resources, hence
 # /app/usr/bin/AnycubicSlicerNext + /app/resources.
 flatpak build-init "$BUILD" "$APP_ID" "$RUNTIME" "$RUNTIME" "$RUNTIME_VER"
 f="$BUILD/files"
@@ -84,7 +84,7 @@ for s in 32 128 192; do
   install -Dm644 "$img/AnycubicSlicer_${s}px.png" "$f/share/icons/hicolor/${s}x${s}/apps/$APP_ID.png"
 done
 
-# Launcher: wxWidgets/OpenGL draait het stabielst via X11 (XWayland)
+# Launcher: wxWidgets/OpenGL is most stable under X11 (XWayland)
 cat > "$f/bin/anycubic-slicer-next" <<'EOF'
 #!/bin/sh
 export GDK_BACKEND=x11
@@ -129,4 +129,4 @@ if (( BUNDLE )); then
 fi
 
 echo "$version" > "$WORK/VERSION"
-echo ">> Klaar ($version). Starten: flatpak run $APP_ID"
+echo ">> Done ($version). Run: flatpak run $APP_ID"
