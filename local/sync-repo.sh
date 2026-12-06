@@ -28,6 +28,7 @@ fi
 flatpak build-import-bundle --update-appstream "$REPO" "$TMP"/*.flatpak
 
 flatpak remote-add --user --if-not-exists --no-gpg-verify anycubic-local "$REPO"
+flatpak remote-modify --user --url="file://$REPO" anycubic-local  # in case the repo moved
 mkdir -p "$(dirname "$STATE")"
 echo "$tag" > "$STATE"
 echo ">> $tag is in the local repo. Install/update: flatpak update"

@@ -5,4 +5,5 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=%h/anycubic-slicer-flatpak/local/sync-repo.sh
+# @SYNC_SCRIPT@ is replaced with the absolute path by install-timer.sh
+ExecStart=@SYNC_SCRIPT@

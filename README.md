@@ -71,8 +71,8 @@ local Flatpak repo, the `anycubic-local` remote. New versions then arrive with a
 One-time setup (requires `gh auth login`):
 
 ```bash
-git clone https://github.com/gwiersma/anycubic-slicer-flatpak.git ~/anycubic-slicer-flatpak
-cd ~/anycubic-slicer-flatpak
+git clone https://github.com/gwiersma/anycubic-slicer-flatpak.git
+cd anycubic-slicer-flatpak
 ./local/sync-repo.sh                 # fetch the first release + add the remote
 flatpak install --user anycubic-local com.anycubic.SlicerNext
 ./local/install-timer.sh             # enable the daily sync
@@ -88,7 +88,8 @@ You can also sync right away with `./local/sync-repo.sh` or
 `systemctl --user start anycubic-sync.service`. Check the logs with
 `journalctl --user -u anycubic-sync`.
 
-> The systemd units expect the repo to be cloned to `~/anycubic-slicer-flatpak`.
+> The clone can live anywhere. If you move it, rerun `./local/sync-repo.sh` and
+> `./local/install-timer.sh` so the remote and the timer point to the new location.
 
 ## Updating
 
@@ -111,7 +112,7 @@ Anycubic CDN ──(1) weekly──▶ GitHub release ──(2) daily──▶ l
 
 ```bash
 gh workflow run build.yml -R gwiersma/anycubic-slicer-flatpak   # build now (~5 min, needs write access)
-~/anycubic-slicer-flatpak/local/sync-repo.sh                    # fetch now
+./local/sync-repo.sh                                            # fetch now (from the clone)
 flatpak update
 ```
 

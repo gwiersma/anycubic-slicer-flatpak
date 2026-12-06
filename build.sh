@@ -113,6 +113,7 @@ flatpak build-export --update-appstream --subject="Anycubic Slicer Next $version
 
 if (( INSTALL )); then
   flatpak remote-add --user --if-not-exists --no-gpg-verify anycubic-local "$REPO"
+  flatpak remote-modify --user --url="file://$REPO" anycubic-local  # in case the repo moved
   if flatpak info --user "$APP_ID" >/dev/null 2>&1; then
     flatpak update --user -y "$APP_ID"
   else
